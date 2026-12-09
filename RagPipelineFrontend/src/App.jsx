@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const apiBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL || "https://rag-pipeline-w2t0.onrender.com"
+).replace(/\/$/, "");
 
 const topics = [
   {
