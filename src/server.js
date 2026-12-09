@@ -20,6 +20,15 @@ const server = createServer(async (request, response) => {
     return
   }
 
+  if (request.method === 'GET' && request.url === '/api/health') {
+    response.writeHead(200, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+    })
+    response.end('OK')
+    return
+  }
+
   if (request.method !== 'POST' || request.url !== '/api/chat') {
     response.writeHead(404, { ...jsonHeaders, ...corsHeaders })
     response.end(JSON.stringify({ error: 'Not found' }))
