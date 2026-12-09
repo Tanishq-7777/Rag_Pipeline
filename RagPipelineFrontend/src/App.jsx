@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
 const topics = [
   {
     label: "Life advice",
@@ -183,7 +185,7 @@ function App() {
 
     try {
       const { data: stream } = await axios.post(
-        "/api/chat",
+        `${apiBaseUrl}/api/chat`,
         {
           query: question,
           history: messages.map(({ role, content }) => ({ role, content })),

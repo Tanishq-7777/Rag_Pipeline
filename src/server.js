@@ -6,10 +6,22 @@ import { retriveChunks } from './basic-rag/retriveChunks.js'
 
 const port = Number(process.env.PORT || 3000)
 const jsonHeaders = { 'Content-Type': 'application/json; charset=utf-8' }
+const corsHeaders = {
+  'Access-Control-Allow-Origin': process.env.FRONTEND_ORIGIN || '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  Vary: 'Origin',
+}
 
 const server = createServer(async (request, response) => {
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204, corsHeaders)
+    response.end()
+    return
+  }
+
   if (request.method !== 'POST' || request.url !== '/api/chat') {
-    response.writeHead(404, jsonHeaders)
+    response.writeHead(404, { ...jsonHeaders, ...corsHeaders })
     response.end(JSON.stringify({ error: 'Not found' }))
     return
   }
@@ -23,7 +35,7 @@ const server = createServer(async (request, response) => {
 
     const { query, history } = JSON.parse(body || '{}')
     if (typeof query !== 'string' || !query.trim()) {
-      response.writeHead(400, jsonHeaders)
+      response.writeHead(400, { ...jsonHeaders, ...corsHeaders })
       response.end(JSON.stringify({ error: 'Please enter a question.' }))
       return
     }
@@ -57,6 +69,7 @@ const server = createServer(async (request, response) => {
       'Content-Type': 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       'X-Accel-Buffering': 'no',
+      ...corsHeaders,
     })
     response.flushHeaders()
 
@@ -81,9 +94,9 @@ const server = createServer(async (request, response) => {
   } catch (error) {
     console.error('Chat request failed:', error)
     if (response.headersSent || response.destroyed) return
-    response.writeHead(500, jsonHeaders)
+    response.writeHead(500, { ...jsonHeaders, ...corsHeaders })
     response.end(JSON.stringify({ error: 'Something went wrong while preparing your answer. Please try again.' }))
   }
 })
 
-server.listen(port, '127.0.0.1', () => console.log(`RAG chat API listening on http://127.0.0.1:${port}`))
+server.listen(port, '0.0.0.0', () => console.log(`RAG chat API listening on port ${port}`))
