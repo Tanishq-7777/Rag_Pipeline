@@ -1,8 +1,14 @@
 export function buildContext(chunks) {
-  const context = chunks
+  return chunks
     .map((chunk, idx) => {
-      return `${idx + 1} - ${chunk.payload.text}`;
+      const payload = chunk.payload;
+
+      return `
+Source: ${payload.collection}
+Page: ${payload.startPage ?? payload.pageNumber ?? "Unknown"}
+Content:
+${payload.text}
+      `.trim();
     })
     .join("\n\n");
-  return context;
 }

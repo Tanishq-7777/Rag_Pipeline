@@ -7,11 +7,27 @@ const client = new QdrantClient({
 });
 
 export async function retriveChunks(queryEmbedding) {
-  const results = await client.query("life", {
-    query: queryEmbedding,
-    with_payload: true,
-    limit: 3,
-    // score_threshold: 0.5,
-  });
-  return results.points;
+  // Search both collections simultaneously
+  const results = await Promise.all([
+    client.query("life", {
+      query: queryEmbedding,
+      with_payload: true,
+      limit: 3,
+    }),
+
+    client.query("Introspect", {
+      query: queryEmbedding,
+      with_payload: true,
+      limit: 3,
+    }),
+  ]);
+
+  // Combine results
+  const allChunks = results.flatMap((result) => result.points);
+
+  // Sort by similarity score
+  allChunks.sort((a, b) => b.score - a.score);
+
+  // Return top 5 relevant chunks
+  return allChunks.slice(0, 5);
 }
